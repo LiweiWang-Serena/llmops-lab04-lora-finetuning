@@ -67,25 +67,19 @@ Use LoRA/PEFT rather than full-model fine-tuning. Keep the dataset and training 
 
 ## Evaluation Report
 
-After training and evaluation, record your results here:
+Results on the 6 test examples (`make train` with 1 epoch, then `make evaluate`):
 
-```text
-Base Model
-Accuracy: XX%
+    Base Model
+    Accuracy: 0%
 
-Fine-Tuned Model
-Accuracy: XX%
-```
+    Fine-Tuned Model
+    Accuracy: 0%
 
-Answer briefly:
-
-1. Did fine-tuning improve the results?
-2. Which examples were difficult?
-3. What effect did the training data have?
-4. What would you change in the dataset?
-5. What are the limitations of this experiment?
-
-The goal is to understand the ModelOps workflow, not to achieve a particular accuracy target.
+1. **Did fine-tuning improve the results?** No. Both models scored 0% (0/6), and their predictions were identical. Training loss stayed at about 10.82 for all three steps, which equals ln(50,257), the loss of guessing uniformly over GPT-2's vocabulary, so the adapter learned nothing measurable.
+2. **Which examples were difficult?** All of them. The model never generated a label word: it answered "stairs" for four examples and "factors" for the authentication and database examples, so its output depended on the wording rather than the category.
+3. **What effect did the training data have?** No measurable effect. Six examples (one per label) and one epoch gave only three optimizer steps, and the LoRA adapter trained just 128 parameters (0.12% of 102,842). That is far too little signal for a model with no prior knowledge of the task.
+4. **What would I change in the dataset?** Add many more examples per label (dozens rather than one), vary the wording and length, keep the classes balanced, and hold out a validation set. I would also add borderline cases, such as performance versus database issues, so the evaluation shows which labels the model confuses.
+5. **What are the limitations of this experiment?** `sshleifer/tiny-gpt2` is a 2.5 MB test model whose predictions are close to random, so this setup cannot show whether LoRA helps. The test set has only six examples (each one is about 17 percentage points), there was a single short training run, and predictions come from parsing free-form generated text.nd the ModelOps workflow, not to achieve a particular accuracy target.
 
 ## Copilot Policy
 
